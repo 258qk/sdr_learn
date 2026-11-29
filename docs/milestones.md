@@ -21,6 +21,9 @@
 |---|---|---|---|
 | 2026-11-20 | 第一个混叠现象被亲手复现（5 Hz 在 8 Hz 采样下变 3 Hz） | `docs/kb/aliasing.md`、`python/node_1.py` | 自己写码 |
 | 2026-11-21 | 分频器 xsim 仿真通过（0 ERROR）+ 检查器故障注入有效 | `verilog/divider.v`、`divider_tb.v`、P002 | 位宽 bug 修好后 PASS |
+| 2026-11-29 | FFT 泄漏与窗函数实验完成（汉宁窗把 100 Hz 处从 -53 dB 压到 -124 dB） | `assets/figures/W02-leakage-window.png`、`python/N0.2/windowing.py` | 亲手测出，数值对上理论 |
+| 2026-11-29 | 仓库上线 GitHub（Private），git 流程跑通 | https://github.com/258qk/sdr_learn | 含 rebase 解冲突 |
+| 2026-11-29 | 按键消抖仿真通过：抖动输入下 `key_out` 只翻转 2 次 | `verilog/N0.2/debounce.v`、`debounce_tb.v`、P003 | RTL + TB 全自己写 |
 | | 分频器上板，LED 闪起来（等板子到货） | | |
 | | 第一个完整的 nRF24 包在 Python 里被解析 | | |
 | | ⭐ 第一个包从真实空中信号解出 | | |

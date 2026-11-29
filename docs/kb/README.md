@@ -11,7 +11,7 @@
 |---|---|---|
 | 采样与混叠 | `aliasing.md` | ✅ 已建（2026-11-20） |
 | 卷积与 LTI | `convolution.md` | 待建 |
-| DFT / FFT 与频谱 | `dft-fft.md` | 待建 |
+| DFT / FFT 与频谱 | `dft-fft.md` | ✅ 已建（2026-11-29） |
 | FIR 滤波器设计 | `fir-filter.md` | 待建 |
 | 复基带与 I/Q | `iq-baseband.md` | 待建 |
 | GFSK / CPM 调制 | `gfsk.md` | 待建 |

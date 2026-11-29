@@ -142,24 +142,24 @@ const DATA = {
   {
    "name": "傅里叶级数 / DTFT / DFT",
    "cat": "数学与信号基础",
-   "status": "unknown",
-   "oneliner": "",
+   "status": "mastered",
+   "oneliner": "方波 = 一堆正弦叠加，DFT 就是在 N 个频率上\"对齐着量振幅\"",
    "source": "N0.2",
    "card": "dft-fft.md"
   },
   {
    "name": "频谱分辨率 Δf = fs/N",
    "cat": "数学与信号基础",
-   "status": "unknown",
-   "oneliner": "",
+   "status": "mastered",
+   "oneliner": "相邻谱线的间隔，只由采样率和点数决定，与信号无关",
    "source": "N0.2",
    "card": "dft-fft.md"
   },
   {
    "name": "频谱泄漏 / 窗函数",
    "cat": "数学与信号基础",
-   "status": "unknown",
-   "oneliner": "",
+   "status": "mastered",
+   "oneliner": "非整周期截断让首尾接不上，能量摊到整条裙边；加窗把两端抹平换低旁瓣",
    "source": "N0.2",
    "card": "dft-fft.md"
   },
@@ -406,9 +406,25 @@ const DATA = {
   {
    "name": "状态机（三段式）",
    "cat": "FPGA / Verilog",
-   "status": "unknown",
-   "oneliner": "",
+   "status": "learning",
+   "oneliner": "状态寄存器 / 次态组合 / 输出逻辑分三段写（还没写代码）",
    "source": "N0.2",
+   "card": "—"
+  },
+  {
+   "name": "亚稳态 / 两级同步",
+   "cat": "FPGA / Verilog",
+   "status": "mastered",
+   "oneliner": "异步信号撞时钟沿会让触发器输出卡在中间电平；串两级，第一级有一整周期恢复",
+   "source": "N0.2 debounce",
+   "card": "—"
+  },
+  {
+   "name": "按键消抖 / 稳定计数",
+   "cat": "FPGA / Verilog",
+   "status": "mastered",
+   "oneliner": "同步后电平连续 CNT_MAX 拍不变才认；相同清零、不同计数、数满更新",
+   "source": "N0.2 debounce",
    "card": "—"
   },
   {
@@ -478,10 +494,10 @@ const DATA = {
   {
    "name": "np.fft / 加窗",
    "cat": "Python 与工具链",
-   "status": "unknown",
-   "oneliner": "",
+   "status": "mastered",
+   "oneliner": "fftfreq 造频率轴，hanning 造窗，dB 要兜底 log10(0)",
    "source": "N0.2",
-   "card": "—"
+   "card": "dft-fft.md"
   },
   {
    "name": "Vivado 工程 / xdc 约束",
@@ -899,9 +915,9 @@ const DATA = {
   "ADC / DAC / MSPS"
  ],
  "counts": {
-  "mastered": 9,
-  "learning": 23,
-  "unknown": 31,
+  "mastered": 15,
+  "learning": 24,
+  "unknown": 26,
   "review": 0
  },
  "generated": "2026-11-21"

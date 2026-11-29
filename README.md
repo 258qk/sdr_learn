@@ -56,7 +56,7 @@ sdr_receiver/
 ### 阶段 0 · 并轨打底（W1–W6）
 
 - [x] N0.1（W1）卷积/LTI/冲激响应 · numpy 基础 · Verilog 计数器分频 —— 2026-11-21 完成（上板等板、fs=20 对照延期）
-- [ ] N0.2（W2）傅里叶/DFT/窗函数 · Verilog 状态机
+- [ ] N0.2（W2）傅里叶/DFT/窗函数 · Verilog 状态机 —— Python ✅（2 图存档）、消抖 ✅（仿真 PASS）、序列检测器 ⬜
 - [ ] N0.3（W3）FIR/频率响应 · UART 发送
 - [ ] N0.4（W4）采样/量化 · UART 接收
 - [ ] N0.5（W5）nRF24 帧格式 · FIFO/显示
