@@ -1,0 +1,80 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Vivado: 建/开当前节点的工程",
+      "detail": "根据当前打开的文件自动找到所在节点（如 verilog/N0.1），没有工程就建，有就打开",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\verilog\\tools\\new_vivado_project.ps1",
+        "-Path", "${file}",
+        "-Open"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Vivado: 重建当前节点的工程（-Force）",
+      "detail": "删掉旧工程目录并重新生成（改了文件结构/顶层后使用）",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\verilog\\tools\\new_vivado_project.ps1",
+        "-Path", "${file}",
+        "-Force",
+        "-Open"
+      ],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "仿真: 当前节点（快速，无波形）",
+      "detail": "xsim 命令行仿真：编译 → 展开 → 跑完，把 ERROR 打出来",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\verilog\\tools\\run_xsim.ps1",
+        "-Path", "${file}"
+      ],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "仿真: 当前节点（看波形）",
+      "detail": "xsim 命令行仿真并弹出波形窗口（xsim GUI）",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\verilog\\tools\\run_xsim.ps1",
+        "-Path", "${file}",
+        "-Gui"
+      ],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "知识星空: 重新生成并打开",
+      "detail": "解析 docs/知识网.md 生成星图 HTML 并用浏览器打开",
+      "type": "shell",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-Command",
+        "python '${workspaceFolder}\\python\\tools\\knowledge_star_map.py'; Start-Process '${workspaceFolder}\\assets\\knowledge-star-map.html'"
+      ],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>知识星空 · Knowledge Constellation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #04050c; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: #dfe7f5; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  #title { position: fixed; left: 28px; top: 22px; pointer-events: none; }
+  #title h1 { font-size: 20px; font-weight: 600; letter-spacing: 2px;
+              color: #eaf3ff; text-shadow: 0 0 18px rgba(120,180,255,.55); }
+  #title .sub { margin-top: 6px; font-size: 12px; color: #8fa3c8; letter-spacing: 1px; }
+
+  #controls { position: fixed; left: 28px; top: 92px; display: flex; gap: 8px; flex-wrap: wrap; }
+  #controls button { font-family: inherit; font-size: 12px; color: #c9d6ee; cursor: pointer;
+    background: rgba(20, 30, 55, .55); border: 1px solid rgba(110, 150, 220, .35);
+    padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(6px); transition: all .18s; }
+  #controls button:hover { border-color: rgba(150, 200, 255, .8); color: #fff; }
+  #controls button.active { background: rgba(90, 140, 230, .38); border-color: rgba(160, 210, 255, .95);
+    color: #fff; box-shadow: 0 0 14px rgba(90, 150, 255, .45); }
+
+  #card { position: fixed; left: 28px; bottom: 28px; width: 320px; min-height: 96px;
+    background: rgba(10, 16, 32, .72); border: 1px solid rgba(110, 150, 220, .28);
+    border-radius: 14px; padding: 16px 18px; backdrop-filter: blur(10px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, .55); }
+  #card .name { font-size: 16px; font-weight: 600; color: #f2f8ff; margin-bottom: 6px; }
+  #card .chip { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px;
+    margin-left: 8px; vertical-align: 2px; }
+  #card .row { font-size: 12px; color: #a9b8d6; margin-top: 7px; line-height: 1.6; }
+  #card .row b { color: #cfe1ff; font-weight: 500; }
+  #card .empty { font-size: 12px; color: #7d8cab; line-height: 1.7; }
+
+  #legend { position: fixed; right: 28px; bottom: 28px; text-align: right; pointer-events: none; }
+  #legend .line { font-size: 12px; color: #9fb0cf; margin-top: 6px; letter-spacing: .4px; }
+  #legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin: 0 6px 0 10px; vertical-align: 1px; }
+  #legend .strong { color: #cfe0ff; }
+
+  #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    font-size: 11px; color: #61708f; letter-spacing: 1px; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div id="title">
+  <h1>知识星空 · KNOWLEDGE CONSTELLATION</h1>
+  <div class="sub">SDR GFSK 接收机学习计划 · 节点 1/29 · 生成于 2026-11-21</div>
+</div>
+
+<div id="controls">
+  <button data-f="all" class="active">全部</button>
+  <button data-f="mastered">🟢 掌握</button>
+  <button data-f="learning">🟡 在学</button>
+  <button data-f="unknown">⬜ 未学</button>
+  <button id="btn-labels">显示标签</button>
+</div>
+
+<div id="card"><div class="empty">把鼠标移到光点上查看术语。<br>点击光点：高亮它的关联连线。</div></div>
+
+<div id="legend">
+  <div class="line strong">知识 = 光点 · 关联 = 星线</div>
+  <div class="line"><span class="dot" style="background:#8ff5ff;box-shadow:0 0 8px #8ff5ff"></span>掌握
+    <span class="dot" style="background:#ffd27d;box-shadow:0 0 8px #ffd27d"></span>在学
+    <span class="dot" style="background:#7f8fb3"></span>未学
+    <span class="dot" style="background:#ff8a8a"></span>复习</div>
+  <div class="line">线越亮越粗 = 关联越强</div>
+</div>
+
+<div id="hint">移动查看 · 点击高亮关联 · 按钮筛选状态</div>
+
+<script>
+const DATA = {
+ "nodes": [
+  {
+   "name": "连续信号 / 离散信号",
+   "cat": "数学与信号基础",
+   "status": "mastered",
+   "oneliner": "连续信号每个时刻都有值；离散信号只在采样时刻有值",
+   "source": "N0.1",
+   "card": "aliasing.md"
+  },
+  {
+   "name": "采样率 fs / 采样间隔 Ts",
+   "cat": "数学与信号基础",
+   "status": "mastered",
+   "oneliner": "每秒采几个点；Ts = 1/fs",
+   "source": "N0.1",
+   "card": "aliasing.md"
+  },
+  {
+   "name": "采样定理 / 奈奎斯特频率 fs/2",
+   "cat": "数学与信号基础",
+   "status": "mastered",
+   "oneliner": "fs ≥ 2·fmax 才能无失真还原",
+   "source": "N0.1",
+   "card": "aliasing.md"
+  },
+  {
+   "name": "混叠",
+   "cat": "数学与信号基础",
+   "status": "mastered",
+   "oneliner": "低于 2fmax 采样时，高频折叠成低频，事后无法区分",
+   "source": "N0.1",
+   "card": "aliasing.md"
+  },
+  {
+   "name": "抗混叠滤波器",
+   "cat": "数学与信号基础",
+   "status": "learning",
+   "oneliner": "采样之前把高于 fs/2 的成分滤掉",
+   "source": "N0.1",
+   "card": "aliasing.md"
+  },
+  {
+   "name": "时域 / 频域",
+   "cat": "数学与信号基础",
+   "status": "learning",
+   "oneliner": "同一个信号的两种看法，FFT 把两者连起来",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "卷积",
+   "cat": "数学与信号基础",
+   "status": "learning",
+   "oneliner": "输出 = 输入按冲激响应的形状加权叠加",
+   "source": "N0.1 理论",
+   "card": "convolution.md"
+  },
+  {
+   "name": "LTI / 冲激响应",
+   "cat": "数学与信号基础",
+   "status": "learning",
+   "oneliner": "线性时不变；h[n] 能完全描述这个系统",
+   "source": "N0.1 理论",
+   "card": "convolution.md"
+  },
+  {
+   "name": "傅里叶级数 / DTFT / DFT",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.2",
+   "card": "dft-fft.md"
+  },
+  {
+   "name": "频谱分辨率 Δf = fs/N",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.2",
+   "card": "dft-fft.md"
+  },
+  {
+   "name": "频谱泄漏 / 窗函数",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.2",
+   "card": "dft-fft.md"
+  },
+  {
+   "name": "频率响应 / FIR / IIR",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.3",
+   "card": "fir-filter.md"
+  },
+  {
+   "name": "量化误差 / 定点 Q 格式",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.1",
+   "card": "fixed-point.md"
+  },
+  {
+   "name": "dBm / SNR",
+   "cat": "数学与信号基础",
+   "status": "learning",
+   "oneliner": "dBm 是相对 1 mW 的功率分贝；SNR = 信号功率/噪声功率",
+   "source": "硬件选型",
+   "card": "—"
+  },
+  {
+   "name": "随机噪声 / 功率谱密度",
+   "cat": "数学与信号基础",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.2",
+   "card": "—"
+  },
+  {
+   "name": "调制 / 解调",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.1",
+   "card": "gfsk.md"
+  },
+  {
+   "name": "复基带 / I-Q",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.1",
+   "card": "iq-baseband.md"
+  },
+  {
+   "name": "FSK / GFSK / GMSK / CPM",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.1",
+   "card": "gfsk.md"
+  },
+  {
+   "name": "调制指数 h / BT 乘积",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.1",
+   "card": "gfsk.md"
+  },
+  {
+   "name": "鉴频器（相位差分）",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.2",
+   "card": "discriminator.md"
+  },
+  {
+   "name": "符号定时恢复 / 位同步",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.3",
+   "card": "timing-recovery.md"
+  },
+  {
+   "name": "帧同步 / 前导码 / 相关器",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.4",
+   "card": "frame-sync-crc.md"
+  },
+  {
+   "name": "CRC / 白化 LFSR",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.4",
+   "card": "whitening.md"
+  },
+  {
+   "name": "匹配滤波 / 最佳接收",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.5",
+   "card": "—"
+  },
+  {
+   "name": "误码率 BER / 眼图",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.2",
+   "card": "—"
+  },
+  {
+   "name": "载波频偏 / 相位噪声",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N1.5",
+   "card": "—"
+  },
+  {
+   "name": "AGC / I-Q 失衡",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.4",
+   "card": "—"
+  },
+  {
+   "name": "DDC 数字下变频 / CIC / 抽取",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.3",
+   "card": "—"
+  },
+  {
+   "name": "SDR 软件无线电",
+   "cat": "数字通信与 SDR",
+   "status": "learning",
+   "oneliner": "用软件/可编程硬件处理射频信号的方案",
+   "source": "选型讨论",
+   "card": "sdr-basics.md"
+  },
+  {
+   "name": "PlutoSDR / HackRF",
+   "cat": "数字通信与 SDR",
+   "status": "learning",
+   "oneliner": "便宜的 SDR 硬件；Pluto 内置 Zynq（ARM+FPGA）",
+   "source": "选型讨论",
+   "card": "—"
+  },
+  {
+   "name": "ADC / DAC / MSPS",
+   "cat": "数字通信与 SDR",
+   "status": "learning",
+   "oneliner": "模数/数模转换；MSPS = 每秒百万次采样",
+   "source": "板卡选型",
+   "card": "—"
+  },
+  {
+   "name": "下变频 / 中频 / 本振 / 混频 / LNA",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "射频前端",
+   "card": "—"
+  },
+  {
+   "name": "2.4GHz ISM / nRF24L01+",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "项目目标",
+   "card": "nrf24.md"
+  },
+  {
+   "name": "BLE 广播 / 跳频 / AES-CCM",
+   "cat": "数字通信与 SDR",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "阶段 2 拓展",
+   "card": "—"
+  },
+  {
+   "name": "FPGA / 逻辑单元 / DSP48 / BRAM",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "可编程逻辑芯片；DSP48 是乘法器，BRAM 是片上存储",
+   "source": "硬件选型",
+   "card": "—"
+  },
+  {
+   "name": "模块 / 端口 / 实例化 / 层次化引用",
+   "cat": "FPGA / Verilog",
+   "status": "mastered",
+   "oneliner": "模块像函数；`dut.cnt` 是层次化引用内部寄存器",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "阻塞 = / 非阻塞 <=",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "阻塞立即生效；非阻塞同一时钟沿末尾一起更新",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "位宽 / 截断",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "不写 `[n:0]` 就是 1 位，赋值静默截断",
+   "source": "P002",
+   "card": "—"
+  },
+  {
+   "name": "计数器 / 分频器",
+   "cat": "FPGA / Verilog",
+   "status": "mastered",
+   "oneliner": "数时钟周期得到低频信号",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "testbench / DUT / 自动检查 / 故障注入",
+   "cat": "FPGA / Verilog",
+   "status": "mastered",
+   "oneliner": "TB 是假的世界；检查器必须能失败才算有效",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "组合逻辑 / 时序逻辑",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "组合与时钟无关；时序在时钟沿更新",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "状态机（三段式）",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.2",
+   "card": "—"
+  },
+  {
+   "name": "仿真 / 综合 / 实现 / 上板",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "xsim 跑仿真、Vivado 综合实现、再下载到板子",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "时序约束 / Fmax / 建立保持时间",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.6",
+   "card": "cdc-timing.md"
+  },
+  {
+   "name": "CDC 跨时钟域 / 异步 FIFO",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.6",
+   "card": "cdc-timing.md"
+  },
+  {
+   "name": "UART / SPI / I2C",
+   "cat": "FPGA / Verilog",
+   "status": "learning",
+   "oneliner": "常见串行总线；单片机阶段用过",
+   "source": "已有基础",
+   "card": "—"
+  },
+  {
+   "name": "FIFO / 双缓冲",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.5",
+   "card": "—"
+  },
+  {
+   "name": "DDR3 / HDMI / 以太网",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "板载外设",
+   "card": "—"
+  },
+  {
+   "name": "Zynq / MicroBlaze / AD9361",
+   "cat": "FPGA / Verilog",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "硬件选型",
+   "card": "—"
+  },
+  {
+   "name": "numpy / matplotlib",
+   "cat": "Python 与工具链",
+   "status": "learning",
+   "oneliner": "numpy 算数组，matplotlib 画图",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "np.fft / 加窗",
+   "cat": "Python 与工具链",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N0.2",
+   "card": "—"
+  },
+  {
+   "name": "Vivado 工程 / xdc 约束",
+   "cat": "Python 与工具链",
+   "status": "learning",
+   "oneliner": "xdc 管引脚和时钟约束",
+   "source": "已有基础",
+   "card": "—"
+  },
+  {
+   "name": "xvlog / xelab / xsim 命令行",
+   "cat": "Python 与工具链",
+   "status": "learning",
+   "oneliner": "Vivado 仿真的三步：编译 → 展开 → 跑",
+   "source": "N0.1",
+   "card": "—"
+  },
+  {
+   "name": "Git / commit",
+   "cat": "Python 与工具链",
+   "status": "learning",
+   "oneliner": "版本管理；`git log` 是坚持记录",
+   "source": "记录系统",
+   "card": "—"
+  },
+  {
+   "name": "定点建模 / 位宽预算",
+   "cat": "Python 与工具链",
+   "status": "unknown",
+   "oneliner": "",
+   "source": "N3.1",
+   "card": "fixed-point.md"
+  },
+  {
+   "name": "golden model（金标准模型）",
+   "cat": "Python 与工具链",
+   "status": "unknown",
+   "oneliner": "用 Python 写的\"标准答案\"，用来对拍 RTL",
+   "source": "N3.x",
+   "card": "—"
+  },
+  {
+   "name": "ACX720 开发板",
+   "cat": "硬件与板卡",
+   "status": "learning",
+   "oneliner": "XC7A35T 教学板（已购入）",
+   "source": "购买",
+   "card": "—"
+  },
+  {
+   "name": "ACM2108 模块",
+   "cat": "硬件与板卡",
+   "status": "learning",
+   "oneliner": "8 位双通道 AD + DA 扩展模块（已购入）",
+   "source": "购买",
+   "card": "—"
+  },
+  {
+   "name": "下载器 / 串口 / 杜邦线",
+   "cat": "硬件与板卡",
+   "status": "learning",
+   "oneliner": "上板配套：JTAG 下载、串口通信、接线",
+   "source": "待用",
+   "card": "—"
+  },
+  {
+   "name": "板载 LED / 按键 / 数码管",
+   "cat": "硬件与板卡",
+   "status": "learning",
+   "oneliner": "上板实验的第一批外设",
+   "source": "待用",
+   "card": "—"
+  },
+  {
+   "name": "节点 / 验收 / 检查点",
+   "cat": "工程与流程",
+   "status": "mastered",
+   "oneliner": "计划的最小推进单位，不达标不进下一节点",
+   "source": "学习计划",
+   "card": "—"
+  },
+  {
+   "name": "问题库 / 知识库 / 里程碑",
+   "cat": "工程与流程",
+   "status": "mastered",
+   "oneliner": "记录系统的三件套",
+   "source": "已建",
+   "card": "—"
+  },
+  {
+   "name": "竞赛 / 考研 / 项目的取舍",
+   "cat": "工程与流程",
+   "status": "learning",
+   "oneliner": "先完成主线再考虑加分项",
+   "source": "职业讨论",
+   "card": "—"
+  }
+ ],
+ "edges": [
+  {
+   "a": "采样率 fs / 采样间隔 Ts",
+   "b": "采样定理 / 奈奎斯特频率 fs/2",
+   "w": 0.95
+  },
+  {
+   "a": "采样定理 / 奈奎斯特频率 fs/2",
+   "b": "混叠",
+   "w": 0.95
+  },
+  {
+   "a": "混叠",
+   "b": "抗混叠滤波器",
+   "w": 0.85
+  },
+  {
+   "a": "混叠",
+   "b": "时域 / 频域",
+   "w": 0.7
+  },
+  {
+   "a": "卷积",
+   "b": "LTI / 冲激响应",
+   "w": 0.9
+  },
+  {
+   "a": "卷积",
+   "b": "频率响应 / FIR / IIR",
+   "w": 0.7
+  },
+  {
+   "a": "傅里叶级数 / DTFT / DFT",
+   "b": "时域 / 频域",
+   "w": 0.9
+  },
+  {
+   "a": "傅里叶级数 / DTFT / DFT",
+   "b": "频谱分辨率 Δf = fs/N",
+   "w": 0.85
+  },
+  {
+   "a": "频谱分辨率 Δf = fs/N",
+   "b": "频谱泄漏 / 窗函数",
+   "w": 0.9
+  },
+  {
+   "a": "傅里叶级数 / DTFT / DFT",
+   "b": "np.fft / 加窗",
+   "w": 0.8
+  },
+  {
+   "a": "采样定理 / 奈奎斯特频率 fs/2",
+   "b": "ADC / DAC / MSPS",
+   "w": 0.7
+  },
+  {
+   "a": "调制 / 解调",
+   "b": "复基带 / I-Q",
+   "w": 0.9
+  },
+  {
+   "a": "复基带 / I-Q",
+   "b": "FSK / GFSK / GMSK / CPM",
+   "w": 0.9
+  },
+  {
+   "a": "复基带 / I-Q",
+   "b": "鉴频器（相位差分）",
+   "w": 0.85
+  },
+  {
+   "a": "FSK / GFSK / GMSK / CPM",
+   "b": "调制指数 h / BT 乘积",
+   "w": 0.85
+  },
+  {
+   "a": "鉴频器（相位差分）",
+   "b": "符号定时恢复 / 位同步",
+   "w": 0.8
+  },
+  {
+   "a": "符号定时恢复 / 位同步",
+   "b": "帧同步 / 前导码 / 相关器",
+   "w": 0.8
+  },
+  {
+   "a": "帧同步 / 前导码 / 相关器",
+   "b": "CRC / 白化 LFSR",
+   "w": 0.75
+  },
+  {
+   "a": "匹配滤波 / 最佳接收",
+   "b": "误码率 BER / 眼图",
+   "w": 0.8
+  },
+  {
+   "a": "鉴频器（相位差分）",
+   "b": "匹配滤波 / 最佳接收",
+   "w": 0.7
+  },
+  {
+   "a": "载波频偏 / 相位噪声",
+   "b": "符号定时恢复 / 位同步",
+   "w": 0.7
+  },
+  {
+   "a": "AGC / I-Q 失衡",
+   "b": "复基带 / I-Q",
+   "w": 0.7
+  },
+  {
+   "a": "DDC 数字下变频 / CIC / 抽取",
+   "b": "下变频 / 中频 / 本振 / 混频 / LNA",
+   "w": 0.85
+  },
+  {
+   "a": "DDC 数字下变频 / CIC / 抽取",
+   "b": "复基带 / I-Q",
+   "w": 0.8
+  },
+  {
+   "a": "SDR 软件无线电",
+   "b": "PlutoSDR / HackRF",
+   "w": 0.9
+  },
+  {
+   "a": "PlutoSDR / HackRF",
+   "b": "ADC / DAC / MSPS",
+   "w": 0.8
+  },
+  {
+   "a": "ADC / DAC / MSPS",
+   "b": "下变频 / 中频 / 本振 / 混频 / LNA",
+   "w": 0.7
+  },
+  {
+   "a": "2.4GHz ISM / nRF24L01+",
+   "b": "FSK / GFSK / GMSK / CPM",
+   "w": 0.85
+  },
+  {
+   "a": "2.4GHz ISM / nRF24L01+",
+   "b": "帧同步 / 前导码 / 相关器",
+   "w": 0.7
+  },
+  {
+   "a": "BLE 广播 / 跳频 / AES-CCM",
+   "b": "2.4GHz ISM / nRF24L01+",
+   "w": 0.75
+  },
+  {
+   "a": "计数器 / 分频器",
+   "b": "位宽 / 截断",
+   "w": 0.8
+  },
+  {
+   "a": "模块 / 端口 / 实例化 / 层次化引用",
+   "b": "testbench / DUT / 自动检查 / 故障注入",
+   "w": 0.85
+  },
+  {
+   "a": "阻塞 = / 非阻塞 <=",
+   "b": "组合逻辑 / 时序逻辑",
+   "w": 0.85
+  },
+  {
+   "a": "阻塞 = / 非阻塞 <=",
+   "b": "计数器 / 分频器",
+   "w": 0.8
+  },
+  {
+   "a": "状态机（三段式）",
+   "b": "组合逻辑 / 时序逻辑",
+   "w": 0.8
+  },
+  {
+   "a": "状态机（三段式）",
+   "b": "帧同步 / 前导码 / 相关器",
+   "w": 0.7
+  },
+  {
+   "a": "仿真 / 综合 / 实现 / 上板",
+   "b": "xvlog / xelab / xsim 命令行",
+   "w": 0.85
+  },
+  {
+   "a": "时序约束 / Fmax / 建立保持时间",
+   "b": "CDC 跨时钟域 / 异步 FIFO",
+   "w": 0.8
+  },
+  {
+   "a": "CDC 跨时钟域 / 异步 FIFO",
+   "b": "FIFO / 双缓冲",
+   "w": 0.8
+  },
+  {
+   "a": "FIFO / 双缓冲",
+   "b": "DDC 数字下变频 / CIC / 抽取",
+   "w": 0.7
+  },
+  {
+   "a": "FPGA / 逻辑单元 / DSP48 / BRAM",
+   "b": "仿真 / 综合 / 实现 / 上板",
+   "w": 0.7
+  },
+  {
+   "a": "numpy / matplotlib",
+   "b": "np.fft / 加窗",
+   "w": 0.85
+  },
+  {
+   "a": "定点建模 / 位宽预算",
+   "b": "量化误差 / 定点 Q 格式",
+   "w": 0.9
+  },
+  {
+   "a": "定点建模 / 位宽预算",
+   "b": "golden model（金标准模型）",
+   "w": 0.8
+  },
+  {
+   "a": "golden model（金标准模型）",
+   "b": "误码率 BER / 眼图",
+   "w": 0.65
+  },
+  {
+   "a": "ACX720 开发板",
+   "b": "板载 LED / 按键 / 数码管",
+   "w": 0.9
+  },
+  {
+   "a": "ACX720 开发板",
+   "b": "下载器 / 串口 / 杜邦线",
+   "w": 0.85
+  },
+  {
+   "a": "ACM2108 模块",
+   "b": "ADC / DAC / MSPS",
+   "w": 0.8
+  },
+  {
+   "a": "ACM2108 模块",
+   "b": "板载 LED / 按键 / 数码管",
+   "w": 0.6
+  },
+  {
+   "a": "节点 / 验收 / 检查点",
+   "b": "问题库 / 知识库 / 里程碑",
+   "w": 0.7
+  },
+  {
+   "a": "问题库 / 知识库 / 里程碑",
+   "b": "竞赛 / 考研 / 项目的取舍",
+   "w": 0.5
+  },
+  {
+   "a": "Vivado 工程 / xdc 约束",
+   "b": "仿真 / 综合 / 实现 / 上板",
+   "w": 0.8
+  },
+  {
+   "a": "Vivado 工程 / xdc 约束",
+   "b": "xvlog / xelab / xsim 命令行",
+   "w": 0.75
+  },
+  {
+   "a": "Zynq / MicroBlaze / AD9361",
+   "b": "SDR 软件无线电",
+   "w": 0.7
+  },
+  {
+   "a": "Zynq / MicroBlaze / AD9361",
+   "b": "PlutoSDR / HackRF",
+   "w": 0.75
+  },
+  {
+   "a": "DDR3 / HDMI / 以太网",
+   "b": "ACX720 开发板",
+   "w": 0.7
+  },
+  {
+   "a": "UART / SPI / I2C",
+   "b": "板载 LED / 按键 / 数码管",
+   "w": 0.5
+  },
+  {
+   "a": "UART / SPI / I2C",
+   "b": "帧同步 / 前导码 / 相关器",
+   "w": 0.55
+  },
+  {
+   "a": "dBm / SNR",
+   "b": "误码率 BER / 眼图",
+   "w": 0.7
+  },
+  {
+   "a": "随机噪声 / 功率谱密度",
+   "b": "匹配滤波 / 最佳接收",
+   "w": 0.7
+  },
+  {
+   "a": "随机噪声 / 功率谱密度",
+   "b": "频谱泄漏 / 窗函数",
+   "w": 0.6
+  }
+ ],
+ "focus": [
+  "卷积",
+  "LTI / 冲激响应",
+  "傅里叶级数 / DTFT / DFT",
+  "频谱分辨率 Δf = fs/N",
+  "频谱泄漏 / 窗函数",
+  "状态机（三段式）",
+  "复基带 / I-Q",
+  "FSK / GFSK / GMSK / CPM",
+  "ADC / DAC / MSPS"
+ ],
+ "counts": {
+  "mastered": 9,
+  "learning": 23,
+  "unknown": 31,
+  "review": 0
+ },
+ "generated": "2026-11-21"
+};
+
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+const cardEl = document.getElementById('card');
+let W = 0, H = 0, DPR = 1;
+
+const STATUS_COLOR = {
+  mastered: [143, 245, 255],
+  learning: [255, 210, 125],
+  unknown:  [127, 143, 179],
+  review:   [255, 138, 138],
+};
+const STATUS_LABEL = { mastered: '掌握', learning: '在学', unknown: '未学', review: '复习' };
+const STATUS_BG = {
+  mastered: 'rgba(60,190,220,.22)',
+  learning: 'rgba(220,160,60,.22)',
+  unknown:  'rgba(110,125,160,.18)',
+  review:   'rgba(220,90,90,.22)',
+};
+
+const nodes = DATA.nodes.map(n => ({ ...n, x: 0, y: 0, ph: Math.random() * 6.283, r: 0 }));
+const byName = {};
+nodes.forEach(n => byName[n.name] = n);
+const edges = DATA.edges.map(e => ({ ...e, A: byName[e.a], B: byName[e.b] })).filter(e => e.A && e.B);
+const focusSet = new Set(DATA.focus);
+
+let stars = [];
+let nebulas = [];
+let catLabels = {};
+let t = 0;
+let hover = null, selected = null, filter = 'all', showLabels = false;
+
+function radiusOf(n) { return n.status === 'mastered' ? 4.6 : n.status === 'learning' ? 3.6 : 2.6; }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  layout();
+  initSky();
+}
+
+function initSky() {
+  stars = [];
+  const n = Math.round((W * H) / 2800);
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.25 + 0.25,
+      ph: Math.random() * 6.283, sp: 0.25 + Math.random() * 1.1,
+    });
+  }
+  nebulas = [
+    { x: W * 0.22, y: H * 0.18, r: Math.max(W, H) * 0.42, c: [50, 80, 180, 0.10] },
+    { x: W * 0.82, y: H * 0.24, r: Math.max(W, H) * 0.38, c: [120, 60, 170, 0.085] },
+    { x: W * 0.55, y: H * 0.92, r: Math.max(W, H) * 0.45, c: [20, 110, 130, 0.07] },
+  ];
+}
+
+function layout() {
+  const cats = [...new Set(nodes.map(n => n.cat))];
+  const cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * 0.34;
+  catLabels = {};
+  cats.forEach((c, i) => {
+    const ang = -Math.PI / 2 + i * 2 * Math.PI / cats.length;
+    const gx = cx + Math.cos(ang) * R, gy = cy + Math.sin(ang) * R;
+    const group = nodes.filter(n => n.cat === c);
+    const gr = 30 + Math.sqrt(group.length) * 14;
+    group.forEach((n, j) => {
+      const k = j + 0.6;
+      const r = gr * Math.sqrt(k / group.length);
+      const a = k * 2.399963;   // 黄金角螺旋
+      n.x = gx + Math.cos(a) * r;
+      n.y = gy + Math.sin(a) * r;
+    });
+    catLabels[c] = { x: gx + Math.cos(ang) * (gr + 30), y: gy + Math.sin(ang) * (gr + 30), text: c };
+  });
+
+  // 简单排斥，避免光点重叠
+  for (let it = 0; it < 50; it++) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const A = nodes[i], B = nodes[j];
+        let dx = B.x - A.x, dy = B.y - A.y;
+        const d2 = dx * dx + dy * dy, min = 44;
+        if (d2 > 0.01 && d2 < min * min) {
+          const d = Math.sqrt(d2), push = (min - d) / d * 0.5;
+          A.x -= dx * push; A.y -= dy * push;
+          B.x += dx * push; B.y += dy * push;
+        }
+      }
+    }
+  }
+  nodes.forEach(n => {
+    n.r = radiusOf(n);
+    n.x = Math.max(60, Math.min(W - 60, n.x));
+    n.y = Math.max(96, Math.min(H - 64, n.y));
+  });
+}
+
+function visible(n) {
+  if (filter !== 'all' && n.status !== filter) return false;
+  if (selected) return n === selected || isNeighbor(n);
+  return true;
+}
+function isNeighbor(n) {
+  return edges.some(e => (e.A === selected && e.B === n) || (e.B === selected && e.A === n));
+}
+
+function draw() {
+  t += 0.016;
+
+  // 深空背景
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.46, 0, W * 0.5, H * 0.46, Math.max(W, H) * 0.78);
+  g.addColorStop(0, '#0b1226');
+  g.addColorStop(0.55, '#070a17');
+  g.addColorStop(1, '#04050c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // 星云
+  nebulas.forEach(nb => {
+    const ng = ctx.createRadialGradient(nb.x, nb.y, 0, nb.x, nb.y, nb.r);
+    ng.addColorStop(0, `rgba(${nb.c[0]},${nb.c[1]},${nb.c[2]},${nb.c[3]})`);
+    ng.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ng;
+    ctx.fillRect(0, 0, W, H);
+  });
+
+  // 星星闪烁
+  for (const s of stars) {
+    const a = 0.25 + 0.55 * Math.abs(Math.sin(t * s.sp + s.ph));
+    ctx.fillStyle = `rgba(200,220,255,${a})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, 6.283);
+    ctx.fill();
+  }
+
+  // 关联星线
+  for (const e of edges) {
+    const nA = e.A, nB = e.B;
+    let alpha = 0.10 + 0.80 * e.w;
+    let width = 0.5 + 2.1 * e.w;
+    const visA = visible(nA), visB = visible(nB);
+    if (!visA || !visB) alpha *= 0.10;
+    if (selected && !((nA === selected || nB === selected))) alpha *= 0.10;
+    const bothKnown = nA.status !== 'unknown' && nB.status !== 'unknown';
+    const col = bothKnown ? '150,225,255' : '120,160,230';
+    if (e.w > 0.8 && visA && visB && (!selected || nA === selected || nB === selected)) {
+      ctx.strokeStyle = `rgba(${col},${alpha * 0.25})`;
+      ctx.lineWidth = width * 3.2;
+      ctx.beginPath(); ctx.moveTo(nA.x, nA.y); ctx.lineTo(nB.x, nB.y); ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${col},${alpha})`;
+    ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(nA.x, nA.y); ctx.lineTo(nB.x, nB.y); ctx.stroke();
+  }
+
+  // 分类标签
+  ctx.font = '11px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center';
+  for (const k in catLabels) {
+    const L = catLabels[k];
+    ctx.fillStyle = 'rgba(130,155,205,.45)';
+    ctx.fillText(L.text, L.x, L.y);
+  }
+
+  // 光点
+  for (const n of nodes) {
+    const vis = visible(n);
+    const baseA = vis ? 1 : 0.14;
+    const col = STATUS_COLOR[n.status];
+    const isFocus = focusSet.has(n.name);
+    const isHover = hover === n;
+
+    // 光晕
+    const glowR = n.r * (n.status === 'mastered' ? 7 : n.status === 'learning' ? 5 : 3.4);
+    const gg = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
+    gg.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.55 * baseA})`);
+    gg.addColorStop(0.45, `rgba(${col[0]},${col[1]},${col[2]},${0.16 * baseA})`);
+    gg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(n.x, n.y, glowR, 0, 6.283); ctx.fill();
+
+    // 脉冲重点环
+    if (isFocus && vis) {
+      const pr = n.r + 8 + 3.5 * (0.5 + 0.5 * Math.sin(t * 2.2 + n.ph));
+      ctx.strokeStyle = `rgba(255,196,110,${0.30 + 0.30 * (0.5 + 0.5 * Math.sin(t * 2.2 + n.ph))})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(n.x, n.y, pr, 0, 6.283); ctx.stroke();
+    }
+
+    // 核心
+    const rr = n.r * (isHover ? 1.55 : 1);
+    ctx.fillStyle = `rgba(${Math.min(255, col[0] + 60)},${Math.min(255, col[1] + 60)},${Math.min(255, col[2] + 60)},${baseA})`;
+    ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 6.283); ctx.fill();
+    if (isHover || selected === n) {
+      ctx.strokeStyle = `rgba(230,245,255,${0.9 * baseA})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(n.x, n.y, rr + 3, 0, 6.283); ctx.stroke();
+    }
+
+    // 标签
+    if ((showLabels || isHover || selected === n) && vis) {
+      ctx.textAlign = 'left';
+      ctx.font = (isHover ? '12px' : '11px') + ' "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${isHover ? 0.95 : 0.7})`;
+      ctx.fillText(n.name, n.x + rr + 7, n.y + 4);
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+
+function findNode(mx, my) {
+  let best = null, bestD = 22;
+  for (const n of nodes) {
+    if (!visible(n)) continue;
+    const d = Math.hypot(n.x - mx, n.y - my);
+    if (d < bestD) { bestD = d; best = n; }
+  }
+  return best;
+}
+
+function showCard(n) {
+  if (!n) {
+    cardEl.innerHTML = '<div class="empty">把鼠标移到光点上查看术语。<br>点击光点：高亮它的关联连线。</div>';
+    return;
+  }
+  const col = STATUS_COLOR[n.status];
+  cardEl.innerHTML = `
+    <div class="name">${n.name}
+      <span class="chip" style="color:rgb(${col});background:${STATUS_BG[n.status]}">${STATUS_LABEL[n.status]}</span>
+    </div>
+    <div class="row">${n.oneliner ? '<b>一句话：</b>' + n.oneliner : '<b>一句话：</b>（等你来补）'}</div>
+    <div class="row"><b>出现于：</b>${n.source || '—'}</div>
+    <div class="row"><b>知识卡：</b>${n.card ? 'docs/kb/' + n.card : '—'}</div>
+  `;
+}
+
+canvas.addEventListener('mousemove', ev => {
+  const n = findNode(ev.clientX, ev.clientY);
+  if (n !== hover) {
+    hover = n;
+    canvas.style.cursor = n ? 'pointer' : 'default';
+    if (!selected) showCard(n);
+  }
+});
+canvas.addEventListener('click', ev => {
+  const n = findNode(ev.clientX, ev.clientY);
+  selected = (n && n !== selected) ? n : null;
+  showCard(selected || hover);
+});
+
+document.querySelectorAll('#controls button[data-f]').forEach(b => {
+  b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('#controls button[data-f]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    selected = null;
+    showCard(null);
+  });
+});
+document.getElementById('btn-labels').addEventListener('click', ev => {
+  showLabels = !showLabels;
+  ev.target.classList.toggle('active', showLabels);
+});
+
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

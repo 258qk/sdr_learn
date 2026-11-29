@@ -1,0 +1,23 @@
+# ---- Vivado / xsim 生成物（可用 tools 里的脚本重建）----
+.Xil/
+vivado.jou
+vivado.log
+vivado_pid*.str
+*.backup.jou
+*.backup.log
+verilog/*/sim/
+verilog/*/vivado/*.cache/
+verilog/*/vivado/*.runs/
+verilog/*/vivado/*.hw/
+verilog/*/vivado/*.sim/
+verilog/*/vivado/*.ip_user_files/
+verilog/*/vivado/*.gen/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+
+# ---- 系统 ----
+Thumbs.db
+desktop.ini
