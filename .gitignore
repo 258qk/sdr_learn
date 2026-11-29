@@ -6,6 +6,10 @@ vivado_pid*.str
 *.backup.jou
 *.backup.log
 verilog/*/sim/
+verilog/*/xsim.dir/
+verilog/*/xvlog.*
+verilog/*/xelab.*
+verilog/*/xsim.*
 verilog/*/vivado/*.cache/
 verilog/*/vivado/*.runs/
 verilog/*/vivado/*.hw/

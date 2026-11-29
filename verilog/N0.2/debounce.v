@@ -21,14 +21,35 @@ module debounce #(
     // ---------------------------------------------------------------
     // TODO 1：两级同步器（key_in -> sync0 -> sync1）
     // ---------------------------------------------------------------
+    reg sync0, sync1;
+    always @(posedge clk) begin
+        if(!rst_n)begin
+            sync0 <= 0;
+            sync1 <= 0;
+        end
+        else begin
+            sync0 <= key_in;
+            sync1 <= sync0;
+        end
+    end
 
+    reg [24:0] cnt; // 25 位宽，足够计数到 2_000_000
+    always @(posedge clk) begin
+        if(!rst_n)begin
+            cnt <= 0;
+            key_out <= 0;
+           
+        end
+        else if(sync1 == key_out) begin
+            cnt <= 0;
+        end
+        else if(cnt == CNT_MAX) begin
+            key_out <= sync1;
+            cnt <= 0;
+        end
+        else begin
+            cnt <= cnt + 1;
+        end
+    end
     // ---------------------------------------------------------------
-    // TODO 2：计数器
-    //   位宽自己算（提示：$clog2(CNT_MAX + 1)）
-    //   sync1 与 key_out 相同时计数器清零；
-    //   不同时计数，计满 CNT_MAX 才把 key_out 更新为 sync1
-    // ---------------------------------------------------------------
-
-    // 提示：仿真时把 CNT_MAX 覆盖成小值（如 5），否则要跑 20 ms
-
 endmodule
